@@ -1,0 +1,17 @@
+{
+  "name": "VAP Care Monitor",
+  "short_name": "VAP Care",
+  "description": "ติดตามมุมหัวเตียงและแจ้งเตือนการดูแลช่องปาก เพื่อป้องกัน VAP",
+  "lang": "th",
+  "start_url": "./index.html#overview",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7fb",
+  "theme_color": "#1f8f8a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

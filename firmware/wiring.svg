@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" font-family="Prompt, 'Segoe UI', sans-serif">
+  <title>VAP Care — แผนผังต่อสาย ESP32</title>
+  <rect width="1040" height="640" fill="#f6f9fc"/>
+  <text x="24" y="40" font-size="26" font-weight="700" fill="#0f2742">แผนผังต่อสาย กล่องเซ็นเซอร์ VAP Care</text>
+  <text x="24" y="66" font-size="15" fill="#5b6b80">ESP32 DevKit • MPU6050 • OLED SSD1306 • LED 3 ดวง • Buzzer • ปุ่มกด</text>
+
+  <!-- ESP32 -->
+  <g>
+    <rect x="390" y="120" width="230" height="440" rx="14" fill="#1b2a3a"/>
+    <rect x="455" y="135" width="100" height="70" rx="6" fill="#c9d2da"/>
+    <text x="505" y="176" font-size="15" text-anchor="middle" fill="#1b2a3a" font-weight="700">ESP32</text>
+    <rect x="480" y="530" width="50" height="30" rx="4" fill="#9aa6b2"/>
+    <text x="505" y="595" font-size="13" text-anchor="middle" fill="#5b6b80">USB 5V (Power bank)</text>
+    <!-- left pins -->
+    <g font-size="14" fill="#fff">
+      <circle cx="402" cy="240" r="6" fill="#ffd43b"/><text x="415" y="245">3V3</text>
+      <circle cx="402" cy="280" r="6" fill="#ffd43b"/><text x="415" y="285">GND</text>
+      <circle cx="402" cy="320" r="6" fill="#ffd43b"/><text x="415" y="325">GPIO21 (SDA)</text>
+      <circle cx="402" cy="360" r="6" fill="#ffd43b"/><text x="415" y="365">GPIO22 (SCL)</text>
+      <circle cx="402" cy="460" r="6" fill="#ffd43b"/><text x="415" y="465">GPIO33</text>
+    </g>
+    <!-- right pins -->
+    <g font-size="14" fill="#fff" text-anchor="end">
+      <circle cx="608" cy="240" r="6" fill="#ffd43b"/><text x="595" y="245">GPIO25</text>
+      <circle cx="608" cy="300" r="6" fill="#ffd43b"/><text x="595" y="305">GPIO26</text>
+      <circle cx="608" cy="360" r="6" fill="#ffd43b"/><text x="595" y="365">GPIO27</text>
+      <circle cx="608" cy="420" r="6" fill="#ffd43b"/><text x="595" y="425">GPIO14</text>
+      <circle cx="608" cy="500" r="6" fill="#ffd43b"/><text x="595" y="505">GND</text>
+    </g>
+  </g>
+
+  <!-- MPU6050 -->
+  <g>
+    <rect x="40" y="110" width="170" height="130" rx="8" fill="#2b6cb0"/>
+    <text x="125" y="140" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">MPU6050</text>
+    <text x="125" y="160" font-size="12" fill="#dbe8f7" text-anchor="middle">วัดมุมหัวเตียง</text>
+    <g font-size="12" fill="#fff" text-anchor="end">
+      <text x="196" y="186">VCC</text><text x="196" y="202">GND</text><text x="196" y="218">SDA</text><text x="196" y="234">SCL</text>
+    </g>
+    <g fill="#ffd43b"><circle cx="210" cy="182" r="4"/><circle cx="210" cy="198" r="4"/><circle cx="210" cy="214" r="4"/><circle cx="210" cy="230" r="4"/></g>
+  </g>
+  <!-- OLED -->
+  <g>
+    <rect x="40" y="300" width="170" height="130" rx="8" fill="#20262d"/>
+    <rect x="60" y="315" width="130" height="60" rx="3" fill="#0b0f14"/>
+    <text x="125" y="355" font-size="26" fill="#e8f6ff" text-anchor="middle" font-family="Consolas, monospace">35°</text>
+    <text x="70" y="395" font-size="12" fill="#c9d2da">OLED SSD1306</text>
+    <g font-size="12" fill="#fff" text-anchor="end">
+      <text x="196" y="372"></text>
+    </g>
+    <g font-size="11" fill="#fff"><text x="56" y="420">VCC GND SDA SCL</text></g>
+    <g fill="#ffd43b"><circle cx="210" cy="382" r="4"/><circle cx="210" cy="396" r="4"/><circle cx="210" cy="410" r="4"/><circle cx="210" cy="424" r="4"/></g>
+  </g>
+  <!-- Button -->
+  <g>
+    <rect x="90" y="470" width="120" height="70" rx="8" fill="#e1e8f0" stroke="#9aa6b2"/>
+    <circle cx="150" cy="505" r="20" fill="#e03131"/>
+    <text x="150" y="565" font-size="13" text-anchor="middle" fill="#0f2742">ปุ่มปิดเตือนช่องปาก</text>
+    <circle cx="210" cy="492" r="4" fill="#ffd43b"/><circle cx="210" cy="520" r="4" fill="#ffd43b"/>
+  </g>
+
+  <!-- wires left -->
+  <g fill="none" stroke-width="3">
+    <path d="M214 182 H300 V240 H396" stroke="#e03131"/>
+    <path d="M214 382 H310 V240" stroke="#e03131"/>
+    <path d="M214 198 H290 V280 H396" stroke="#111"/>
+    <path d="M214 396 H300 V280" stroke="#111"/>
+    <path d="M214 214 H280 V320 H396" stroke="#1f6fe0"/>
+    <path d="M214 410 H330 V320" stroke="#1f6fe0"/>
+    <path d="M214 230 H270 V360 H396" stroke="#e0a800"/>
+    <path d="M214 424 H340 V360" stroke="#e0a800"/>
+    <path d="M214 492 H360 V460 H396" stroke="#12b5c9"/>
+    <path d="M214 520 H370 V600 H700 V500 H612" stroke="#111"/>
+  </g>
+  <g fill="#0f2742"><circle cx="310" cy="240" r="4"/><circle cx="300" cy="280" r="4"/><circle cx="330" cy="320" r="4"/><circle cx="340" cy="360" r="4"/></g>
+
+  <!-- right side: resistors + LEDs + buzzer -->
+  <g font-size="12" fill="#0f2742">
+    <!-- LED green -->
+    <path d="M612 240 H680" stroke="#1f9e4a" stroke-width="3"/>
+    <rect x="680" y="230" width="50" height="20" rx="4" fill="#d9c6a5" stroke="#8a7350"/><text x="705" y="226" text-anchor="middle">220Ω</text>
+    <path d="M730 240 H790" stroke="#1f9e4a" stroke-width="3"/>
+    <circle cx="805" cy="240" r="14" fill="#2ee66b" stroke="#17a346" stroke-width="2"/>
+    <path d="M819 240 H845" stroke="#111" stroke-width="3"/>
+    <text x="856" y="228" font-weight="600" font-size="12">LED เขียว • มุม 30–45°</text>
+    <!-- LED red angle -->
+    <path d="M612 300 H680" stroke="#f08c00" stroke-width="3"/>
+    <rect x="680" y="290" width="50" height="20" rx="4" fill="#d9c6a5" stroke="#8a7350"/><text x="705" y="286" text-anchor="middle">220Ω</text>
+    <path d="M730 300 H790" stroke="#f08c00" stroke-width="3"/>
+    <circle cx="805" cy="300" r="14" fill="#ff3b3b" stroke="#b51c1c" stroke-width="2"/>
+    <path d="M819 300 H845" stroke="#111" stroke-width="3"/>
+    <text x="856" y="288" font-weight="600" font-size="12">LED แดง • มุมนอกช่วง (กระพริบ)</text>
+    <!-- LED red oral -->
+    <path d="M612 360 H680" stroke="#c2255c" stroke-width="3"/>
+    <rect x="680" y="350" width="50" height="20" rx="4" fill="#d9c6a5" stroke="#8a7350"/><text x="705" y="346" text-anchor="middle">220Ω</text>
+    <path d="M730 360 H790" stroke="#c2255c" stroke-width="3"/>
+    <circle cx="805" cy="360" r="14" fill="#ff3b3b" stroke="#b51c1c" stroke-width="2"/>
+    <path d="M819 360 H845" stroke="#111" stroke-width="3"/>
+    <text x="856" y="348" font-weight="600" font-size="12">LED แดง • ORAL CARE (กระพริบ)</text>
+    <!-- buzzer -->
+    <path d="M612 420 H785" stroke="#7048e8" stroke-width="3"/>
+    <circle cx="805" cy="420" r="20" fill="#20262d"/><circle cx="805" cy="420" r="5" fill="#555"/>
+    <text x="790" y="414" fill="#fff" font-size="10">+</text>
+    <path d="M825 420 H845" stroke="#111" stroke-width="3"/>
+    <text x="856" y="452" font-weight="600" font-size="12">Active Buzzer</text>
+    <!-- GND bus -->
+    <path d="M845 230 V500 H612" stroke="#111" stroke-width="3" fill="none"/>
+    <text x="856" y="480" font-weight="600">GND ร่วม</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="13" fill="#0f2742">
+    <rect x="640" y="540" width="380" height="80" rx="10" fill="#fff" stroke="#e1e8f0"/>
+    <line x1="656" y1="562" x2="686" y2="562" stroke="#e03131" stroke-width="3"/><text x="692" y="566">3V3</text>
+    <line x1="740" y1="562" x2="770" y2="562" stroke="#111" stroke-width="3"/><text x="776" y="566">GND</text>
+    <line x1="830" y1="562" x2="860" y2="562" stroke="#1f6fe0" stroke-width="3"/><text x="866" y="566">SDA</text>
+    <line x1="920" y1="562" x2="950" y2="562" stroke="#e0a800" stroke-width="3"/><text x="956" y="566">SCL</text>
+    <text x="656" y="596">LED: ขายาว (+) ฝั่ง R • ขาสั้น (−) ลง GND</text>
+    <text x="656" y="612">ปุ่ม: GPIO33 ↔ GND (ใช้ pull-up ในชิป)</text>
+  </g>
+</svg>

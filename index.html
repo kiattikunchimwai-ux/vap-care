@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VAP Care</title>
+  <meta name="description" content="ต้นแบบระบบติดตามมุมหัวเตียงและแจ้งเตือนการดูแลช่องปาก เพื่อป้องกัน VAP">
+  <meta name="theme-color" content="#1f8f8a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span data-icon="lungs" class="brand-ic"></span><span>VAP Care</span></div>
+      <nav class="nav" id="nav">
+        <button data-page="overview" class="active"><span data-icon="grid"></span><span>ภาพรวม</span></button>
+        <button data-page="sim"><span data-icon="cube"></span><span>ตัวจำลอง 3D</span></button>
+        <button data-page="patients"><span data-icon="user"></span><span>ข้อมูลผู้ป่วย</span></button>
+        <button data-page="alerts"><span data-icon="bell"></span><span>การแจ้งเตือน</span><i class="nav-badge" id="navBadge" hidden></i></button>
+        <button data-page="settings"><span data-icon="settings"></span><span>ตั้งค่า</span></button>
+      </nav>
+      <div class="nurse-card">
+        <span data-icon="user" class="nurse-ic"></span>
+        <div><b>พยาบาลประจำหอผู้ป่วย</b><small>ICU Ward A</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="titles">
+          <h1 id="pageTitle">ภาพรวมการดูแลผู้ป่วย</h1>
+          <p>VAP Care Monitor • ICU Ward A</p>
+        </div>
+        <div class="top-right">
+          <span class="chip chip-teal">ข้อมูลสมมติ</span>
+          <span class="divider"></span>
+          <span class="clock" id="clockText">–</span>
+          <span class="sim-speed" id="speedBadge" hidden></span>
+          <span class="divider"></span>
+          <button class="icon-btn" id="bellBtn" title="การแจ้งเตือน"><span data-icon="bell"></span><i class="dot" id="bellDot" hidden></i></button>
+          <button class="btn btn-ghost sm" id="installBtn" hidden><span data-icon="download"></span>ติดตั้งแอพ</button>
+        </div>
+      </header>
+
+      <!-- ภาพรวม -->
+      <section class="page active" id="page-overview">
+        <div class="stats" id="stats"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span data-icon="bed" class="h-ic"></span>ติดตามสถานะรายเตียง</h2>
+            <div class="panel-tools">
+              <label class="search"><span data-icon="search"></span><input id="searchInput" type="search" placeholder="ค้นหาชื่อ / เลขเตียง"></label>
+              <button class="btn btn-teal" data-action="add"><span data-icon="plus"></span>เพิ่มเตียง</button>
+            </div>
+          </div>
+          <div class="bed-table" id="bedTable"></div>
+          <div class="note"><span data-icon="info"></span>ช่วงมุมเป้าหมาย 30–45° • นอกช่วงแสดงสีแดง • ปรับเข้าช่วงแล้วการเตือนมุมดับอัตโนมัติ</div>
+        </div>
+        <div class="detail-grid" id="detail"></div>
+      </section>
+
+      <!-- ตัวจำลอง 3D -->
+      <section class="page" id="page-sim">
+        <div class="sim-layout">
+          <div class="sim-stage" id="simStage">
+            <div class="sim-hint">ลากที่หัวเตียงขึ้น/ลงเพื่อปรับมุม • ลากพื้นที่ว่างเพื่อหมุนมุมกล้อง • คลิกปุ่มบนกล่องเซ็นเซอร์เพื่อปิดเตือนช่องปาก</div>
+            <div class="sim-loading" id="simLoading">กำลังโหลดฉาก 3D…</div>
+          </div>
+          <div class="sim-panel" id="simPanel"></div>
+        </div>
+      </section>
+
+      <!-- ข้อมูลผู้ป่วย -->
+      <section class="page" id="page-patients">
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span data-icon="user" class="h-ic"></span>ข้อมูลผู้ป่วยทั้งหมด</h2>
+            <button class="btn btn-teal" data-action="add"><span data-icon="plus"></span>เพิ่มเตียง</button>
+          </div>
+          <div class="patient-grid" id="patientGrid"></div>
+        </div>
+      </section>
+
+      <!-- การแจ้งเตือน -->
+      <section class="page" id="page-alerts">
+        <div class="panel">
+          <div class="panel-head"><h2><span data-icon="bell" class="h-ic"></span>การแจ้งเตือนที่ยังค้างอยู่</h2></div>
+          <div id="activeAlerts"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><span data-icon="clipboard" class="h-ic"></span>ประวัติการดูแล</h2></div>
+          <div id="eventLog"></div>
+        </div>
+      </section>
+
+      <!-- ตั้งค่า -->
+      <section class="page" id="page-settings">
+        <div class="panel" id="settingsPanel"></div>
+      </section>
+
+      <footer class="foot"><span data-icon="info"></span>หน้าจอต้นแบบ • ยังไม่ใช่อุปกรณ์ทางการแพทย์ที่ผ่านการรับรอง • ใช้งานตามแผนการรักษาและแนวทางของหน่วยงาน</footer>
+    </main>
+  </div>
+
+  <!-- ฟอร์มเพิ่ม/แก้ไขเตียง -->
+  <dialog id="bedDialog" class="dialog">
+    <form method="dialog" id="bedForm">
+      <div class="dialog-head"><h3 id="bedDialogTitle">เพิ่มเตียง</h3><button type="button" class="icon-btn" data-close><span data-icon="x"></span></button></div>
+      <div class="form-grid">
+        <label>เลขเตียง<input name="bedNo" required maxlength="10" placeholder="เช่น 05"></label>
+        <label>ชื่อ-สกุล<input name="name" required maxlength="80"></label>
+        <label>อายุ (ปี)<input name="age" type="number" min="0" max="130" required></label>
+        <label>วันที่เริ่มใส่ ET tube<input name="etTubeDate" type="date" required></label>
+        <label class="full">ข้อวินิจฉัย<input name="diagnosis" maxlength="120"></label>
+        <label class="full">โรคประจำตัว<input name="comorbidities" maxlength="120"></label>
+      </div>
+      <p class="form-err" id="formErr" hidden></p>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>ยกเลิก</button>
+        <button type="submit" class="btn btn-green"><span data-icon="save"></span>บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="dialog small">
+    <form method="dialog">
+      <div class="dialog-head"><h3>ยืนยันการลบ</h3></div>
+      <p id="confirmText"></p>
+      <div class="dialog-foot">
+        <button value="no" class="btn btn-ghost">ยกเลิก</button>
+        <button value="yes" class="btn btn-red"><span data-icon="trash"></span>ลบข้อมูล</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
