@@ -267,11 +267,59 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* ignore */ });
 }
 let installEvt = null;
+const UA = navigator.userAgent;
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isInApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(UA);
+const isAndroid = /Android/.test(UA);
+
+// แถบแนะนำการติดตั้งบนมือถือ (ปิดได้ จำไว้ 3 วัน)
+function installBanner(html, withBtn) {
+  let hideUntil = 0;
+  try { hideUntil = +localStorage.getItem('vapcare.installHide') || 0; } catch { /* ignore */ }
+  if (isStandalone || Date.now() < hideUntil) return;
+  let el = $('#installBanner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'installBanner';
+    el.className = 'install-banner';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<img src="icons/icon-192.png" alt=""><div class="ib-text">${html}</div>` +
+    (withBtn ? '<button class="btn btn-primary" data-ib="install">ติดตั้ง</button>' : '') +
+    '<button class="ib-close" data-ib="close" aria-label="ปิด">✕</button>';
+  el.onclick = async e => {
+    const a = e.target.closest('[data-ib]')?.dataset.ib;
+    if (a === 'close') {
+      el.remove();
+      try { localStorage.setItem('vapcare.installHide', Date.now() + 3 * 864e5); } catch { /* ignore */ }
+    } else if (a === 'install' && installEvt) {
+      installEvt.prompt();
+      const r = await installEvt.userChoice;
+      installEvt = null;
+      if (r.outcome === 'accepted') el.remove();
+    }
+  };
+}
+
+if (!isStandalone) {
+  if (isInApp) {
+    installBanner('<b>เปิดใน Chrome / Safari ก่อน</b><br>แตะ <b>⋯</b> หรือ <b>⋮</b> มุมขวา แล้วเลือก <b>“เปิดในเบราว์เซอร์”</b> จึงจะติดตั้งแอพได้');
+  } else if (isIOS) {
+    installBanner('<b>ติดตั้ง VAP Care บน iPhone</b><br>แตะปุ่มแชร์ <b>⬆︎</b> ด้านล่าง → เลื่อนหา <b>“เพิ่มไปยังหน้าจอโฮม”</b> → <b>เพิ่ม</b>');
+  } else if (isAndroid) {
+    // ถ้า Chrome ยังไม่พร้อมติดตั้ง ให้บอกวิธีผ่านเมนู
+    setTimeout(() => { if (!installEvt) installBanner('<b>ติดตั้ง VAP Care</b><br>แตะ <b>⋮</b> มุมขวาบน → <b>“ติดตั้งแอป”</b> หรือ <b>“เพิ่มลงในหน้าจอหลัก”</b>'); }, 4000);
+  }
+}
+
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installEvt = e;
   $('#installBtn').hidden = false;
+  if (isAndroid) installBanner('<b>ติดตั้ง VAP Care</b><br>ใช้เหมือนแอพทั่วไป มีไอคอนบนหน้าจอ', true);
 });
+window.addEventListener('appinstalled', () => { $('#installBanner')?.remove(); $('#installBtn').hidden = true; });
 $('#installBtn').addEventListener('click', async () => {
   if (!installEvt) return;
   installEvt.prompt();

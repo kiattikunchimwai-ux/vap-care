@@ -1,5 +1,5 @@
 // Service worker: เก็บไฟล์แอพไว้ใช้ออฟไลน์ (ไฟล์ของแอพ: network-first, ไลบรารีจาก CDN: cache-first)
-const CACHE = 'vapcare-v3';
+const CACHE = 'vapcare-v4';
 const SHELL = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './js/app.js', './js/dashboard.js', './js/store.js', './js/clock.js', './js/logic.js', './js/icons.js', './js/sim3d.js', './js/mqtt-link.js',
