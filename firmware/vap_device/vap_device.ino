@@ -14,7 +14,7 @@ const char* DEVICE_ID = "poy-bed01-7k3q";   // ← รหัสกล่อง �
   การทำงาน
    1) อ่านมุมหัวเตียงจาก MPU6050 (ติดข้างพนักหลังเตียง)
       30–45°  → LED เขียวติดค้าง
-      <30° หรือ >45° → LED แดงกระพริบ + บี๊ป เมื่อปรับเข้าช่วงแล้วไฟดับเอง
+      <30° หรือ >45° → LED แดงกระพริบ เมื่อปรับเข้าช่วงแล้วไฟดับเอง (กล่องไม่มีเสียง)
    2) แจ้งเตือนแปรงฟัน/ล้างปากด้วย NSS ทุก 12 ชม. (06:00, 18:00 เวลาไทยจาก NTP)
       → LED ORAL CARE แดงกระพริบ กดปุ่มบนกล่องเพื่อปิด (ไม่ปิดการเตือนมุม)
    3) MQTT (ผ่านอินเทอร์เน็ต ใช้ได้ทั้ง Wokwi และกล่องจริง) — เชื่อมกับ Dashboard/ตัวจำลอง 3D
@@ -58,10 +58,8 @@ const int PIN_SCL       = 22;
 const int PIN_LED_OK    = 25;  // LED เขียว  (ANGLE ok)
 const int PIN_LED_ANGLE = 26;  // LED แดง   (ANGLE นอกช่วง)
 const int PIN_LED_ORAL  = 27;  // LED แดง   (ORAL CARE)
-const int PIN_BUZZER    = 14;  // Active buzzer
 const int PIN_BUTTON    = 33;  // ปุ่มกด → GND (ใช้ pull-up ภายใน)
 
-const bool BUZZER_ON = true;
 const uint8_t MPU_ADDR = 0x68;
 
 // ---------------- ตัวแปร ----------------
@@ -89,7 +87,6 @@ float mpuAtSim = 0;            // มุมจริงจาก MPU6050 ตอ�
 
 uint32_t btnDownMs = 0;
 bool  btnWasDown = false, calibrated = false;
-uint32_t nextBeepMs = 0;
 
 // ---------------- MPU6050 (อ่านตรงผ่าน I2C ไม่ต้องใช้ไลบรารี) ----------------
 void mpuInit() {
@@ -153,7 +150,6 @@ void ackOral(bool fromButton) {
   oralDue = false;
   remoteDue = 0;
   if (fromButton) ackCount++;
-  beep(1, 60);
 }
 
 void setRemoteDue(int due) {
@@ -163,12 +159,11 @@ void setRemoteDue(int due) {
   updateOralDue();
 }
 
-// ---------------- เสียง ----------------
-void beep(int n, int ms) {
-  if (!BUZZER_ON) return;
+// ---------------- ไฟยืนยัน (กล่องไม่มีเสียง ใช้ไฟ LED กระพริบแทน) ----------------
+void flashAll(int n, int ms) {
   for (int i = 0; i < n; i++) {
-    digitalWrite(PIN_BUZZER, HIGH); delay(ms);
-    digitalWrite(PIN_BUZZER, LOW);  if (i < n - 1) delay(ms);
+    digitalWrite(PIN_LED_OK, HIGH); digitalWrite(PIN_LED_ANGLE, HIGH); digitalWrite(PIN_LED_ORAL, HIGH); delay(ms);
+    digitalWrite(PIN_LED_OK, LOW);  digitalWrite(PIN_LED_ANGLE, LOW);  digitalWrite(PIN_LED_ORAL, LOW);  delay(ms);
   }
 }
 
@@ -285,7 +280,6 @@ void setup() {
   pinMode(PIN_LED_OK, OUTPUT);
   pinMode(PIN_LED_ANGLE, OUTPUT);
   pinMode(PIN_LED_ORAL, OUTPUT);
-  pinMode(PIN_BUZZER, OUTPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
 
   Wire.begin(PIN_SDA, PIN_SCL);
@@ -310,8 +304,7 @@ void setup() {
 
   // ไฟทดสอบตอนเปิดเครื่อง
   digitalWrite(PIN_LED_OK, HIGH); digitalWrite(PIN_LED_ANGLE, HIGH); digitalWrite(PIN_LED_ORAL, HIGH);
-  beep(1, 80);
-  delay(400);
+  delay(500);
   digitalWrite(PIN_LED_ANGLE, LOW); digitalWrite(PIN_LED_ORAL, LOW);
   for (int i = 0; i < 10; i++) { readAngle(); delay(20); }
 }
@@ -330,20 +323,16 @@ void loop() {
   if (bad != angleCand) { angleCand = bad; angleCandSince = ms; }
   if (angleCand != angleBad && ms - angleCandSince > 1000) {
     angleBad = angleCand;
-    if (angleBad) { beep(3, 80); nextBeepMs = ms + 60000; }
   }
 
-  bool wasDue = oralDue;
   updateOralDue();
-  if (oralDue && !wasDue) { beep(2, 150); nextBeepMs = ms + 60000; }
-  if ((angleBad || oralDue) && ms > nextBeepMs) { beep(1, 80); nextBeepMs = ms + 60000; }  // เตือนซ้ำทุก 1 นาที
 
   // ปุ่ม: กดสั้น = ปิดเตือนช่องปาก, กดค้าง 3 วินาที = ตั้งศูนย์มุม
   bool down = digitalRead(PIN_BUTTON) == LOW;
   if (down && !btnWasDown) { btnDownMs = ms; calibrated = false; }
   if (down && !calibrated && ms - btnDownMs > 3000) {
     angleOffset = angleRaw; prefs.putFloat("offset", angleOffset);
-    angle = 0; calibrated = true; beep(3, 40);
+    angle = 0; calibrated = true; flashAll(3, 150);   // ไฟทุกดวงกระพริบ 3 ครั้ง = ตั้งศูนย์แล้ว
   }
   if (!down && btnWasDown && !calibrated && ms - btnDownMs > 30) {
     if (oralDue) ackOral(true);

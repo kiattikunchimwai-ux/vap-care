@@ -12,7 +12,6 @@
     { "type": "wokwi-led", "id": "ledAngle", "top": 120, "left": -185, "attrs": { "color": "red", "label": "ANGLE" } },
     { "type": "wokwi-resistor", "id": "r3", "top": 204, "left": -150, "attrs": { "value": "220" } },
     { "type": "wokwi-led", "id": "ledOral", "top": 180, "left": -185, "attrs": { "color": "red", "label": "ORAL" } },
-    { "type": "wokwi-buzzer", "id": "bz", "top": 226, "left": -110, "attrs": { "volume": "0.1" } },
 
     { "type": "board-ssd1306", "id": "oled", "top": 110, "left": 150, "attrs": { "i2cAddress": "0x3c" } },
     { "type": "wokwi-mpu6050", "id": "imu", "top": 110, "left": 260, "attrs": {} }
@@ -25,7 +24,6 @@
     [ "esp:25", "r1:2", "green", [ "h-35", "v-16" ] ],
     [ "esp:26", "r2:2", "orange", [ "h-45", "v35" ] ],
     [ "esp:27", "r3:2", "magenta", [ "h-35", "v85" ] ],
-    [ "esp:14", "bz:2", "purple", [ "h-25", "v176" ] ],
 
     [ "r1:1", "ledOk:A", "green", [] ],
     [ "r2:1", "ledAngle:A", "orange", [] ],
@@ -35,7 +33,6 @@
     [ "ledAngle:C", "esp:GND.1", "black", [ "v8", "h-60", "v170", "h220", "v-186" ] ],
     [ "ledOral:C", "esp:GND.1", "black", [ "v8", "h-60", "v110", "h220", "v-186" ] ],
     [ "btn:2.l", "esp:GND.1", "black", [ "h-72", "v291", "h220", "v-186" ] ],
-    [ "bz:1", "esp:GND.1", "black", [ "v30", "h73", "v-186" ] ],
 
     [ "esp:22", "oled:SCL", "gold", [ "h106" ] ],
     [ "esp:22", "imu:SCL", "gold", [ "h214" ] ],
